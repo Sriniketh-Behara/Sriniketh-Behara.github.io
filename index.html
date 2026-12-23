@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sriniketh Behara portfolio</title>
-<meta name="claude:search" content="Mechanical design portfolio of Sriniketh Behara, a student at UVCE, Bengaluru. Shows SolidWorks assemblies and parts: a double-wishbone front end, a V8, a radial engine, a rover, landing gear, a turbofan core, a jet airframe and a pump impeller, with SolidWorks motion clips and 3D previews to turn.">
+<meta name="claude:search" content="Mechanical design portfolio of Sriniketh Behara, a student at UVCE, Bengaluru. Shows SolidWorks assemblies and parts: a double-wishbone front end, a V8, a radial engine, a rover, landing gear, a turbofan core, a jet airframe and a pump impeller, with SolidWorks motion clips, an airflow simulation and 3D previews to turn.">
 <meta name="description" content="SolidWorks portfolio of Sriniketh Behara, student at UVCE, Bengaluru.">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -135,8 +135,10 @@
 
 <section class="band proj stone" id="airframe"><div class="in">
   <div class="view">
-    <img class="main" src="img/airframe-sw.webp" width="520" height="360" loading="lazy" alt="Single-engine jet airframe in SolidWorks, shown see-through with fuselage, side intakes, swept wings, tailplane and fin">
-    <small>SolidWorks model, shown see-through.</small>
+    <img class="main" src="airframe-black.webp" width="450" height="340" loading="lazy" alt="Single-engine jet aircraft in SolidWorks with a black finish">
+    <small>SolidWorks assembly, black finish.</small>
+    <video class="main" style="margin-top:22px" src="airframe-flow.mp4" poster="airframe-flow.jpg" width="1000" height="562" muted loop playsinline controls preload="none" aria-label="OpenFOAM flow simulation around the aircraft, streamlines coloured by air speed"></video>
+    <small>OpenFOAM flow simulation. Streamlines are coloured by air speed.</small>
   </div>
   <div class="txt">
     <h2>Single-engine jet airframe</h2>
@@ -146,6 +148,7 @@
       <li>Side, top and front views placed as sketch pictures, so every section lines up in all three directions.</li>
       <li>Wing, tailplane and fin each shaped between a root and a tip aerofoil, defined by coordinate files.</li>
       <li>Reference planes set the fuselage stations. One side is modelled and mirrored to the other.</li>
+      <li>Airflow simulated in OpenFOAM at 100 m/s with the nose 5° up, using the k-omega SST turbulence model.</li>
     </ul>
   </div>
 </div></section>
@@ -191,7 +194,7 @@
 <footer class="band"><div class="in">
   <h3>Sriniketh Behara</h3>
   <p>UVCE, Bengaluru. <a href="https://www.linkedin.com/in/srinikethbehara">linkedin.com/in/srinikethbehara</a></p>
-  <p>The clips and part images come from my SolidWorks files. The build plans I worked from, the browser 3D previews, the opening picture, the landing gear diagram and this page were prepared with Claude, an AI assistant.</p>
+  <p>The motion studies and part images come from my SolidWorks files. The airflow clip comes from OpenFOAM. The build plans I worked from, the browser 3D previews, the opening picture, the landing gear diagram and this page were prepared with Claude, an AI assistant.</p>
 </div></footer>
 
 <script src="app.js"></script>
