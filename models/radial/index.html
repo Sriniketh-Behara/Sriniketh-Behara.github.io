@@ -1,0 +1,453 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>R5-110 Radial Engine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: full-bleed 3D stage with an engine data-plate control panel docked right (bottom sheet on phones). */
+:root {
+  --bg: #e7eae5;
+  --panel: #f5f6f2;
+  --fg: #1b201e;
+  --muted: #5a6560;
+  --line: #c8cec7;
+  --accent: #5f7a22;      /* zinc-chromate primer green */
+  --accent-ink: #ffffff;
+  --stage: #dde2dc;
+  --power: #c9501a;
+  --comp: #b07d12;
+  --intake: #2a77a8;
+  --exh: #6c7177;
+  --f-display: "Saira Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111413; --panel: #191d1b; --fg: #e2e6e1; --muted: #93a099; --line: #2b322f;
+    --accent: #b3c76a; --accent-ink: #141813; --stage: #151917;
+    --power: #ff7a3d; --comp: #e2b13f; --intake: #5aaee0; --exh: #9ba1a7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111413; --panel: #191d1b; --fg: #e2e6e1; --muted: #93a099; --line: #2b322f;
+  --accent: #b3c76a; --accent-ink: #141813; --stage: #151917;
+  --power: #ff7a3d; --comp: #e2b13f; --intake: #5aaee0; --exh: #9ba1a7;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--f-body);
+  overflow: hidden;
+}
+.app {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+}
+.stage { position: relative; min-width: 0; min-height: 0; background: var(--stage); }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.stage .hint {
+  position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 14px;
+  font: 400 11px/1.4 var(--f-mono); color: var(--muted); letter-spacing: .02em; pointer-events: none;
+}
+.stage .loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 500 13px var(--f-mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase;
+}
+.tach {
+  position: absolute; top: 14px; left: max(16px, env(safe-area-inset-left, 0px));
+  display: flex; gap: 18px; align-items: baseline; pointer-events: none;
+  font-family: var(--f-mono); font-variant-numeric: tabular-nums;
+}
+.tach b { font: 600 30px/1 var(--f-display); letter-spacing: .01em; color: var(--fg); }
+.tach span { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-left: 4px; }
+
+.panel {
+  background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto;
+  padding-block: 20px 28px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px; min-width: 0;
+}
+.plate { display: grid; gap: 6px; }
+.plate .model { font: 700 34px/0.95 var(--f-display); letter-spacing: .01em; text-wrap: balance; }
+.plate .sub { font-size: 13px; color: var(--muted); line-height: 1.45; max-width: 34ch; }
+.specs {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--line); border-radius: 4px;
+}
+.specs div { padding: 8px 10px; display: grid; gap: 2px; border-right: 1px solid var(--line); }
+.specs div:last-child { border-right: 0; }
+.specs dt { font: 500 10px var(--f-body); color: var(--muted); letter-spacing: .09em; text-transform: uppercase; }
+.specs dd { margin: 0; font: 500 14px var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.group { display: grid; gap: 10px; }
+.group h2 {
+  margin: 0; font: 600 11px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.group h2 output { font: 500 12px var(--f-mono); letter-spacing: 0; text-transform: none; color: var(--fg); font-variant-numeric: tabular-nums; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+button.btn {
+  font: 600 13px var(--f-body); padding: 9px 14px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--fg);
+}
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); min-width: 92px; }
+button.btn:hover { border-color: var(--accent); }
+button.btn:focus-visible, input:focus-visible, .chip:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.scale { display: flex; justify-content: space-between; font: 400 10px var(--f-mono); color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+  font: 500 12px var(--f-body); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+}
+.chip input { margin: 0; accent-color: var(--accent); }
+.chip:has(input:checked) { border-color: var(--accent); }
+
+.cyls { display: grid; gap: 7px; }
+.cyl { display: grid; grid-template-columns: 22px 64px minmax(0,1fr); gap: 10px; align-items: center; }
+.cyl .n {
+  width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--fg);
+  display: grid; place-items: center; font: 600 11px var(--f-mono);
+}
+.cyl .stroke { font: 600 10px var(--f-body); letter-spacing: .08em; text-transform: uppercase; padding: 3px 0; text-align: center; border-radius: 3px; color: var(--panel); }
+.cyl .bar { position: relative; height: 8px; border-radius: 2px; overflow: hidden; display: flex; }
+.cyl .bar i { flex: 1; opacity: .28; }
+.cyl .bar i:nth-child(1) { background: var(--power); }
+.cyl .bar i:nth-child(2) { background: var(--exh); }
+.cyl .bar i:nth-child(3) { background: var(--intake); }
+.cyl .bar i:nth-child(4) { background: var(--comp); }
+.cyl .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 11px var(--f-body); color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; background: var(--c); vertical-align: -1px; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; max-width: 40ch; }
+.note b { color: var(--fg); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0, 52%) minmax(0, 48%); }
+  .panel { border-left: 0; border-top: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 24px; gap: 18px; }
+  .plate .model { font-size: 26px; }
+  .tach b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">Loading engine model…</div>
+    <div class="tach" aria-live="off">
+      <div><b id="t-ang">0</b><span>° crank</span></div>
+      <div><b id="t-rpm">120</b><span>rpm shown</span></div>
+    </div>
+    <div class="hint">Drag to orbit · scroll or pinch to zoom · right-drag to pan</div>
+  </div>
+
+  <aside class="panel">
+    <div class="plate">
+      <div class="model">R5-110 Radial</div>
+      <div class="sub">Five-cylinder, four-stroke radial with one master rod and four articulated link rods on a single-throw crank.</div>
+    </div>
+    <dl class="specs">
+      <div><dt>Bore × stroke</dt><dd>50 × 44</dd></div>
+      <div><dt>Displacement</dt><dd>432 cc</dd></div>
+      <div><dt>Firing order</dt><dd>1-3-5-2-4</dd></div>
+    </dl>
+
+    <div class="group">
+      <h2>Motion <output id="o-rpm">120 rpm</output></h2>
+      <div class="row">
+        <button class="btn primary" id="b-play" type="button">Pause</button>
+        <button class="btn" id="b-tdc" type="button">No. 1 to TDC</button>
+        <button class="btn" id="b-view" type="button">Reset view</button>
+      </div>
+      <input type="range" id="r-rpm" min="0" max="900" step="10" value="120" aria-label="Animation speed in rpm">
+      <div class="scale"><span>0</span><span>450</span><span>900 rpm</span></div>
+    </div>
+
+    <div class="group">
+      <h2>Crank angle <output id="o-ang">0°</output></h2>
+      <input type="range" id="r-ang" min="0" max="719" step="1" value="0" aria-label="Crank angle within the 720 degree cycle">
+      <div class="scale"><span>0°</span><span>360°</span><span>720° cycle</span></div>
+    </div>
+
+    <div class="group">
+      <h2>Exploded view <output id="o-exp">0%</output></h2>
+      <input type="range" id="r-exp" min="0" max="100" step="1" value="0" aria-label="Exploded view amount">
+    </div>
+
+    <div class="group">
+      <h2>Show</h2>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="c-cut"> Cutaway</label>
+        <label class="chip"><input type="checkbox" id="c-prop" checked> Propeller</label>
+        <label class="chip"><input type="checkbox" id="c-ghost"> Ghost castings</label>
+        <label class="chip"><input type="checkbox" id="c-ext" checked> Pipes &amp; push-rods</label>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Cylinder cycle</h2>
+      <div class="cyls" id="cyls"></div>
+      <div class="legend">
+        <span style="--c: var(--power)">Power</span>
+        <span style="--c: var(--exh)">Exhaust</span>
+        <span style="--c: var(--intake)">Intake</span>
+        <span style="--c: var(--comp)">Compression</span>
+      </div>
+      <p class="note">Cylinders are numbered in the direction of rotation, so alternate cylinders fire and every power stroke is <b>144°</b> of crank apart. Link-rod cylinders reach TDC up to 4° late and stroke up to 0.33 mm longer than No. 1.</p>
+    </div>
+  </aside>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.min.js",
+  "three/addons/controls/": "./vendor/",
+  "three/addons/environments/": "./vendor/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+// ---------------------------------------------------------------- geometry constants (match the CAD)
+const CRANK_R = 22, ROD_L = 90, LINK_A = 26, LINK_L = 64;
+const PHIS = [0, 1, 2, 3, 4].map(k => 90 + 72 * k);
+const D2R = Math.PI / 180;
+
+function kinematics(alphaDeg) {
+  const a = (alphaDeg + PHIS[0]) * D2R;
+  const C = [CRANK_R * Math.cos(a), CRANK_R * Math.sin(a)];
+  const solve = (P, phi, l) => {
+    const u = [Math.cos(phi * D2R), Math.sin(phi * D2R)];
+    const along = P[0] * u[0] + P[1] * u[1];
+    const perp = -P[0] * u[1] + P[1] * u[0];
+    return along + Math.sqrt(l * l - perp * perp);
+  };
+  const s0 = solve(C, PHIS[0], ROD_L);
+  const P0 = [s0 * Math.cos(PHIS[0] * D2R), s0 * Math.sin(PHIS[0] * D2R)];
+  const rodAng = Math.atan2(P0[1] - C[1], P0[0] - C[0]) / D2R;
+  const pins = [null], s = [s0];
+  for (let k = 1; k < 5; k++) {
+    const ang = (rodAng + 72 * k) * D2R;
+    const K = [C[0] + LINK_A * Math.cos(ang), C[1] + LINK_A * Math.sin(ang)];
+    pins.push(K); s.push(solve(K, PHIS[k], LINK_L));
+  }
+  return { C, rodAng, pins, s };
+}
+
+// ---------------------------------------------------------------- renderer
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445544, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(300, 500, 600); scene.add(key);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 5, 6000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+function resetView() {
+  camera.position.set(560, 360, 900);
+  controls.target.set(0, 10, 0);
+  controls.update();
+}
+resetView();
+
+function themeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  scene.background = new THREE.Color(cs.getPropertyValue("--stage").trim() || "#dde2dc");
+}
+themeColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeColors);
+new MutationObserver(themeColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+// ---------------------------------------------------------------- clipping planes for the cutaway
+const cutStatic = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);   // keep z <= 0
+const cutShaft = new THREE.Plane(new THREE.Vector3(0, 0, -1), 9);    // keep z <= 9
+
+// ---------------------------------------------------------------- load meshes
+const [man, buf] = await Promise.all([
+  fetch("engine.json").then(r => r.json()),
+  fetch("engine.b64.txt").then(r => r.text()).then(t => {
+    const bin = atob(t.trim()), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out.buffer;
+  }),
+]);
+const geos = {}, mats = {};
+for (const [name, e] of Object.entries(man)) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buf, e.pos, e.nv * 3), 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, e.idx, e.ni), 1));
+  g.computeVertexNormals();
+  geos[name] = g;
+  const metal = !["magnetos", "spark_plugs", "propeller", "carburettor"].includes(name);
+  mats[name] = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(...e.color).convertSRGBToLinear(),
+    metalness: name === "propeller" ? 0.0 : metal ? 0.55 : 0.15,
+    roughness: name === "propeller" ? 0.55 : name === "barrel" ? 0.5 : 0.36,
+    side: THREE.DoubleSide,
+  });
+}
+document.getElementById("loading").hidden = true;
+
+const STATIC_CUT = ["crankcase", "barrel", "head", "barrel_nuts", "pushrods", "exhaust", "intake", "spark_plugs"];
+const GHOST = ["crankcase", "barrel", "head", "barrel_nuts"];
+const EXTERNALS = ["pushrods", "exhaust", "intake", "spark_plugs"];
+const objs = [];
+function add(name, extra = {}) {
+  const m = new THREE.Mesh(geos[name], mats[name]);
+  m.matrixAutoUpdate = false;
+  m.userData = { name, ...extra };
+  scene.add(m); objs.push(m);
+  return m;
+}
+
+// radial-frame parts, five each
+const radialFrame = phi => new THREE.Matrix4().makeRotationZ((phi + 90) * D2R).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+const EXPLODE = { barrel: 45, barrel_nuts: 45, head: 105, spark_plugs: 140, pushrods: 105, exhaust: 160, intake: 75 };
+const radial = [];
+for (const [k, phi] of PHIS.entries())
+  for (const n of Object.keys(EXPLODE)) radial.push(add(n, { phi, k }));
+const crankcase = add("crankcase"), carb = add("carburettor"), mags = add("magnetos");
+const crank = add("crankshaft"), hub = add("prop_hub"), prop = add("propeller");
+const master = add("master_rod");
+const links = [1, 2, 3, 4].map(k => add("link_rod", { k }));
+const pistons = PHIS.map((phi, k) => add("piston", { k, phi }));
+
+// spark glows at the rear plug of each head
+const glowMat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false });
+const glows = PHIS.map(phi => {
+  const g = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 14), glowMat.clone());
+  g.matrixAutoUpdate = false; g.userData.phi = phi; scene.add(g); return g;
+});
+
+// ---------------------------------------------------------------- UI
+const $ = id => document.getElementById(id);
+const state = { alpha: 0, rpm: 120, playing: true, explode: 0 };
+try {
+  const saved = JSON.parse(localStorage.getItem("r5-viewer") || "{}");
+  if (typeof saved.rpm === "number") state.rpm = saved.rpm;
+} catch (e) {}
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) state.playing = false;
+$("r-rpm").value = state.rpm;
+
+const cylBox = $("cyls");
+const STROKES = [["Power", "--power"], ["Exhaust", "--exh"], ["Intake", "--intake"], ["Compress", "--comp"]];
+const cylRows = PHIS.map((_, i) => {
+  const row = document.createElement("div"); row.className = "cyl";
+  row.innerHTML = `<div class="n">${i + 1}</div><div class="stroke"></div><div class="bar"><i></i><i></i><i></i><i></i><b></b></div>`;
+  cylBox.appendChild(row);
+  return { stroke: row.querySelector(".stroke"), mark: row.querySelector(".bar b") };
+});
+// compression-TDC position of each cylinder within the 720° cycle (firing order 1-3-5-2-4)
+const FIRE_AT = PHIS.map((_, i) => i * 72 + 360 * (i % 2));
+
+function syncButtons() { $("b-play").textContent = state.playing ? "Pause" : "Play"; }
+syncButtons();
+$("b-play").onclick = () => { state.playing = !state.playing; syncButtons(); };
+$("b-tdc").onclick = () => { state.playing = false; state.alpha = 0; syncButtons(); };
+$("b-view").onclick = resetView;
+$("r-rpm").oninput = e => {
+  state.rpm = +e.target.value;
+  try { localStorage.setItem("r5-viewer", JSON.stringify({ rpm: state.rpm })); } catch (err) {}
+};
+$("r-ang").oninput = e => { state.alpha = +e.target.value; state.playing = false; syncButtons(); };
+$("r-exp").oninput = e => { state.explode = +e.target.value / 100; };
+
+function applyVisibility() {
+  const cut = $("c-cut").checked, ghost = $("c-ghost").checked, ext = $("c-ext").checked;
+  for (const n of STATIC_CUT) mats[n].clippingPlanes = cut ? [cutStatic] : [];
+  for (const n of ["crankshaft", "prop_hub"]) mats[n].clippingPlanes = cut ? [cutShaft] : [];
+  for (const n of GHOST) {
+    mats[n].transparent = ghost; mats[n].opacity = ghost ? 0.16 : 1; mats[n].depthWrite = !ghost;
+    mats[n].needsUpdate = true;
+  }
+  for (const n of [...STATIC_CUT, "crankshaft", "prop_hub"]) mats[n].needsUpdate = true;
+  prop.visible = $("c-prop").checked && !cut;
+  for (const o of radial) if (EXTERNALS.includes(o.userData.name)) o.visible = ext;
+}
+for (const id of ["c-cut", "c-prop", "c-ghost", "c-ext"]) $(id).onchange = applyVisibility;
+applyVisibility();
+
+// ---------------------------------------------------------------- per-frame placement
+const M = new THREE.Matrix4(), T = new THREE.Matrix4();
+function place() {
+  const ex = state.explode, a = state.alpha;
+  const { C, rodAng, pins, s } = kinematics(a);
+  for (const o of radial) {
+    const { phi, name } = o.userData, u = [Math.cos(phi * D2R), Math.sin(phi * D2R)];
+    const d = EXPLODE[name] * ex;
+    o.matrix.copy(radialFrame(phi)).premultiply(T.makeTranslation(u[0] * d, u[1] * d, 0));
+  }
+  crank.matrix.makeRotationZ((a + 90) * D2R).premultiply(T.makeTranslation(0, 0, 150 * ex));
+  hub.matrix.makeRotationZ((a + 90) * D2R).premultiply(T.makeTranslation(0, 0, 220 * ex));
+  prop.matrix.makeRotationZ((a + 180) * D2R).premultiply(T.makeTranslation(0, 0, 300 * ex));
+  crankcase.matrix.identity();
+  carb.matrix.makeTranslation(0, -70 * ex, -40 * ex);
+  mags.matrix.makeTranslation(0, 0, -110 * ex);
+  master.matrix.makeRotationZ((rodAng - 90) * D2R).premultiply(T.makeTranslation(C[0], C[1], 0));
+  for (const p of pistons) {
+    const { k, phi } = p.userData, u = [Math.cos(phi * D2R), Math.sin(phi * D2R)];
+    const r = s[k] + 30 * ex;
+    p.matrix.makeRotationZ((phi - 90) * D2R).premultiply(T.makeTranslation(u[0] * r, u[1] * r, 0));
+    if (k) {
+      const K = pins[k], P = [u[0] * s[k], u[1] * s[k]];
+      const ang = Math.atan2(P[1] - K[1], P[0] - K[0]) / D2R;
+      links[k - 1].matrix.makeRotationZ((ang - 90) * D2R).premultiply(T.makeTranslation(K[0], K[1], 0));
+    }
+  }
+  // cycle readout + spark glow
+  const cyc = ((a % 720) + 720) % 720;
+  PHIS.forEach((phi, i) => {
+    const ph = ((cyc - FIRE_AT[i]) % 720 + 720) % 720;
+    const [label, tok] = STROKES[Math.floor(ph / 180)];
+    const row = cylRows[i];
+    if (row.stroke.textContent !== label) { row.stroke.textContent = label; row.stroke.style.background = `var(${tok})`; }
+    row.mark.style.left = `calc(${(ph / 720 * 100).toFixed(2)}% - 1px)`;
+    const g = glows[i], u = [Math.cos(phi * D2R), Math.sin(phi * D2R)];
+    const rr = 182 + EXPLODE.spark_plugs * ex;
+    g.matrix.makeTranslation(u[0] * rr, u[1] * rr, -31);
+    g.material.opacity = ph < 40 ? 0.85 * (1 - ph / 40) : 0;
+  });
+  $("t-ang").textContent = Math.round(((a % 360) + 360) % 360);
+  $("o-ang").textContent = `${Math.round(cyc)}°`;
+  if (document.activeElement !== $("r-ang")) $("r-ang").value = Math.round(cyc);
+  $("t-rpm").textContent = state.playing ? state.rpm : 0;
+  $("o-rpm").textContent = `${state.rpm} rpm`;
+  $("o-exp").textContent = `${Math.round(ex * 100)}%`;
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state.playing) state.alpha = (state.alpha + state.rpm * 6 * dt) % 1440;
+  place();
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+resize();
+requestAnimationFrame(frame);
+</script>
+
+</body></html>

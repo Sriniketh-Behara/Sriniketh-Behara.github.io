@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sriniketh Behara portfolio</title>
+<meta name="claude:search" content="Mechanical design portfolio of Sriniketh Behara, a student at UVCE, Bengaluru. Shows SolidWorks assemblies and parts: a double-wishbone front end, a V8, a radial engine, a rover, landing gear, a turbofan core and a pump impeller, with SolidWorks motion clips and 3D previews to turn.">
+<meta name="description" content="SolidWorks portfolio of Sriniketh Behara, student at UVCE, Bengaluru.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="band hero"><div class="in">
+  <div class="txt">
+    <h1>Sriniketh Behara</h1>
+    <p>Student at UVCE, Bengaluru. I model mechanisms in SolidWorks: suspension, engines, landing gear and the parts that hold them together.</p>
+    <p>Portfolio for the Engineering internship, Product Engineering, Ather Energy.</p>
+    <div class="go"><a href="#front-end">See the projects</a><a href="#tools">SolidWorks tools used</a></div>
+  </div>
+  <img src="img/front-end.webp" width="1300" height="1096" alt="Double-wishbone front end: square-tube frame, coral wishbones, yellow dampers with blue springs, steering rack, column and wheel">
+</div></header>
+
+<main>
+<section class="band proj" id="front-end"><div class="in">
+  <div class="view" data-model="models/front-end/index.html" data-name="front end">
+    <video class="main" src="img/front-end.mp4" poster="img/front-end-sw.jpg" width="332" height="314" muted loop playsinline controls preload="none" aria-label="SolidWorks motion study of the front end steering"></video>
+    <small>SolidWorks motion study.</small>
+  </div>
+  <div class="txt">
+    <h2>Double-wishbone front end with rack steering</h2>
+    <p>A complete front corner pair on a square-tube frame. One 3D sketch of hard points drives every part, so the geometry can be changed in one place.</p>
+    <div class="facts"><div class="fact"><b>21</b><span>part files</span></div><div class="fact"><b>1160 mm</b><span>track width</span></div><div class="fact"><b>2</b><span>universal joints</span></div></div>
+    <ul>
+      <li>Hinge mates at the wishbones, width mates to centre them, and a limit mate to stop the rack.</li>
+      <li>Universal-joint mates carry motion down the steering column to the rack.</li>
+      <li>Left and right wishbones and uprights are separate opposite-hand parts.</li>
+      <li>The frame, uprights, hubs, dampers, springs and rack housing were all modelled for this assembly.</li>
+    </ul>
+    <div><button type="button">Open a 3D preview</button></div>
+  </div>
+</div></section>
+
+<section class="band proj flip coal" id="v8"><div class="in">
+  <div class="view" data-model="models/v8/index.html" data-name="V8">
+    <video class="main" src="img/v8.mp4" poster="img/v8-sw.jpg" width="1088" height="804" muted loop playsinline controls preload="none" aria-label="SolidWorks motion study of the V8 running, block shown see-through"></video>
+    <small>SolidWorks motion study, block shown see-through.</small>
+  </div>
+  <div class="txt">
+    <h2>V8 engine with a pushrod valvetrain</h2>
+    <p>Assembled in stages: crank and rods, camshaft, heads, then all sixteen valve chains.</p>
+    <div class="facts"><div class="fact"><b>8</b><span>pistons and rods</span></div><div class="fact"><b>16</b><span>working valves</span></div><div class="fact"><b>~260</b><span>mates</span></div></div>
+    <ul>
+      <li>Cross-plane crank with a 36 mm stroke, and banks set at 90°.</li>
+      <li>Each valve is driven through a cam lobe, lifter, pushrod, rocker and spring, with tangent mates at the contacts.</li>
+      <li>A gear mate ties the camshaft to the crank, and one rotary motor runs the whole engine.</li>
+    </ul>
+    <div><button type="button">Run a 3D preview</button></div>
+  </div>
+</div></section>
+
+<section class="band proj stone" id="radial"><div class="in">
+  <div class="view" data-model="models/radial/index.html" data-name="radial engine">
+    <video class="main" src="img/radial.mp4" poster="img/radial-sw.jpg" width="408" height="632" muted loop playsinline controls preload="none" aria-label="SolidWorks motion study of the radial engine turning its propeller"></video>
+    <small>SolidWorks motion study.</small>
+  </div>
+  <div class="txt">
+    <h2>Five-cylinder radial aircraft engine</h2>
+    <p>Five pistons share one crankpin through a master rod and four link rods.</p>
+    <div class="facts"><div class="fact"><b>432 cc</b><span>displacement</span></div><div class="fact"><b>50 × 44</b><span>bore and stroke, mm</span></div><div class="fact"><b>72°</b><span>cylinder spacing</span></div></div>
+    <ul>
+      <li>Crankcase made as one revolve, with a pad, bore and studs patterned five times.</li>
+      <li>The cylinder head is the busiest part: 14 steps, three reference planes, fins patterned inside the sketch.</li>
+      <li>Ø49.6 piston in a Ø50 bore, for 0.2 mm clearance on each side.</li>
+      <li>Assembled with about 70 mates and driven by a rotary motor.</li>
+    </ul>
+    <div><button type="button">Open a 3D preview</button></div>
+  </div>
+</div></section>
+
+<section class="band proj flip sky" id="landing-gear"><div class="in">
+  <div class="view">
+    <video class="main" src="img/landing-gear.mp4" poster="img/landing-gear-sw.jpg" width="734" height="620" muted loop playsinline controls preload="none" aria-label="SolidWorks motion study of the landing gear retracting"></video>
+    <small>SolidWorks motion study: the strut swings up into the wheel well.</small>
+    <svg id="gear" viewBox="-735 -285 1095 1035" role="img" aria-label="Side view of the nose landing gear, moving between down and retracted"></svg>
+    <div class="ctl"><label for="ret">Retract</label><input id="ret" type="range" min="0" max="90" step="1" value="0"><output id="retv" for="ret">0°, down</output></div>
+    <small>Interactive diagram drawn from the design's pin positions.</small>
+  </div>
+  <div class="txt">
+    <h2>Retractable nose landing gear</h2>
+    <p>A forward-retracting gear for a light aircraft, with a folding drag brace, a sliding shock strut, torque links and a steering collar.</p>
+    <div class="facts"><div class="fact"><b>13</b><span>part designs</span></div><div class="fact"><b>~45</b><span>mates</span></div><div class="fact"><b>90°</b><span>retraction</span></div></div>
+    <ul>
+      <li>A 66 mm actuator stroke swings the strut through 90°.</li>
+      <li>The oleo strut is designed to slide 80 mm. Torque links keep the wheel aligned while it does.</li>
+      <li>Limit distance and limit angle mates hold the motion to a realistic range.</li>
+      <li>One pin file is reused at every pivot.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band proj sand" id="rover"><div class="in">
+  <div class="view" data-model="models/rover/index.html" data-name="rover">
+    <video class="main" src="img/rover.mp4" poster="img/rover-sw.jpg" width="676" height="510" muted loop playsinline controls preload="none" aria-label="SolidWorks motion study of the rover rocking its suspension"></video>
+    <small>SolidWorks motion study: one rocker rises, the other drops.</small>
+  </div>
+  <div class="txt">
+    <h2>Six-wheel rover with rocker-bogie suspension</h2>
+    <p>No springs: linkages alone are designed to keep all six wheels on rough ground.</p>
+    <div class="facts"><div class="fact"><b>12</b><span>part designs</span></div><div class="fact"><b>28</b><span>pieces</span></div><div class="fact"><b>~58</b><span>mates</span></div></div>
+    <ul>
+      <li>A differential bar links the two rockers. When one climbs, the other tips the opposite way.</li>
+      <li>Bogies pivot at the back of each rocker, so the middle and rear wheels follow the ground together.</li>
+      <li>Ball studs and sockets join both ends of each differential link.</li>
+    </ul>
+    <div><button type="button">Try a 3D preview</button></div>
+  </div>
+</div></section>
+
+<section class="band proj flip coal" id="turbofan"><div class="in">
+  <div class="view">
+    <video class="main" src="img/turbofan.mp4" poster="img/turbofan-sw.jpg" width="318" height="262" muted loop playsinline controls preload="none" aria-label="SolidWorks motion study of the turbofan rotors spinning"></video>
+    <small>SolidWorks motion study.</small>
+  </div>
+  <div class="txt">
+    <h2>Two-spool turbofan core</h2>
+    <p>Two shafts, one inside the other, each with its own motor. The outer casing is left off so the blading is visible.</p>
+    <div class="facts"><div class="fact"><b>14</b><span>part files</span></div><div class="fact"><b>2</b><span>motor-driven spools</span></div><div class="fact"><b>Ø584 mm</b><span>fan</span></div></div>
+    <ul>
+      <li>Blades lofted from hub to tip with changing chord and stagger, then patterned around the axis.</li>
+      <li>Fan, compressor and turbine rotors locked to their shafts, so each spool turns as one.</li>
+      <li>Stators, combustor, nozzle vanes and exhaust cone modelled as separate parts.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band proj" id="impeller"><div class="in">
+  <div class="view">
+    <img class="main" src="img/part-31.webp" width="640" height="480" loading="lazy" alt="Closed pump impeller in SolidWorks, showing the eye and the blade passages at the rim">
+    <small>SolidWorks model.</small>
+  </div>
+  <div class="txt">
+    <h2>Closed centrifugal pump impeller</h2>
+    <p>Seven backward-curved blades sealed between a back plate and a conical shroud, in 316 stainless steel.</p>
+    <div class="facts"><div class="fact"><b>Ø160</b><span>mm outside</span></div><div class="fact"><b>7</b><span>blades, 60° wrap</span></div><div class="fact"><b>1.93 kg</b><span>calculated mass</span></div></div>
+    <ul>
+      <li>Shroud kept as a second body, so each blade could be extruded up to its cone.</li>
+      <li>Outside diameter trimmed last, the way a lathe would finish it.</li>
+      <li>Keyway, and seven balance holes set midway between the blades.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="parts"><div class="in">
+  <div class="head"><h2>Parts and small assemblies</h2><p>Practice in reading drawings and planning features: castings, brackets, housings and levers, built up since September 2026.</p></div>
+  <div class="duo"><figure><img src="img/part-crosshead-assembly.webp" width="640" height="480" loading="lazy" alt="Crosshead assembly in SolidWorks"><figcaption>Crosshead: body, brasses, piston rod, keep plate, bolts and nuts</figcaption></figure><figure><img src="img/part-flange-assembly.webp" width="640" height="480" loading="lazy" alt="Bolted flange coupling in SolidWorks"><figcaption>Flanged joint: two flanges and six patterned bolts</figcaption></figure></div>
+  <div class="grid"><img src="img/part-17.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-18.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-19.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-20.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-21.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-22.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-23.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-24.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-26.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-28.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-30.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-solidworks-9.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-solidworks-10.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-solidworks-13.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-solidworks-15.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"><img src="img/part-solidworks-part-from-cad-new.webp" width="640" height="480" loading="lazy" alt="Machined part modelled in SolidWorks"></div>
+</div></section>
+
+<section class="band" id="tools" style="padding-top:0"><div class="in">
+  <h2>SolidWorks tools, and where I used them</h2>
+  <dl>
+    <div><dt>Layout sketches and 3D sketches</dt><dd>Front end: hard points and frame centre-lines</dd></div>
+    <div><dt>Weldments and cut lists</dt><dd>Front end: square-tube frame</dd></div>
+    <div><dt>Lofts, sweeps and helices</dt><dd>Turbofan blades, wishbone tubes, coil springs</dd></div>
+    <div><dt>Multibody parts and Up To Body</dt><dd>Impeller: shroud and blades</dd></div>
+    <div><dt>Mechanical and advanced mates</dt><dd>Universal joint, hinge and width on the front end. Gear on the V8. Limit, width and symmetric on the landing gear</dd></div>
+    <div><dt>Motion studies</dt><dd>Front end, V8, radial engine, landing gear, rover, turbofan</dd></div>
+        <div><dt>Reading engineering drawings</dt><dd>The practice parts above</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <h3>Sriniketh Behara</h3>
+  <p>UVCE, Bengaluru</p>
+  <p>The clips and part images come from my SolidWorks files. The build plans I worked from, the browser 3D previews, the opening picture, the landing gear diagram and this page were prepared with Claude, an AI assistant.</p>
+</div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
