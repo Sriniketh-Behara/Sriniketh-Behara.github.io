@@ -1,6 +1,6 @@
 # Sriniketh Behara: SolidWorks portfolio
 
-Student at UVCE, Bengaluru. This repository holds the portfolio site: seven SolidWorks projects, two small assemblies and a set of practice parts.
+Student at UVCE, Bengaluru. This repository holds the portfolio site: eight SolidWorks projects, two small assemblies and a set of practice parts.
 
 | Project | Notes |
 |---|---|
@@ -10,6 +10,7 @@ Student at UVCE, Bengaluru. This repository holds the portfolio site: seven Soli
 | Retractable nose landing gear | 13 part designs, limit mates, folding drag brace |
 | Rocker-bogie rover | 28 pieces, differential bar |
 | Two-spool turbofan core | 14 part files, lofted blades |
+| Single-engine jet airframe | Traced from three views, six imported aerofoils |
 | Closed pump impeller | Multibody part in 316 stainless steel |
 
 ## Viewing it
